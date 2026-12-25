@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUNTAS | Pesantren sehat, skabies tuntas per kamar</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#0d2b2e;--mute:#566e70;--line:#d7e4e2;--teal:#0b6e69;--gold:#f2b84b;--bad:#c93f66;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#081a1c;--card:#10282b;--ink:#e6f5f3;--mute:#9dbab8;--line:#23454a;--teal:#4fd1c5;--bad:#ff7d9f;--on:#062022;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
+.lomba{background:var(--gold);color:#2b1d00;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 16px;text-align:center;font-size:.85rem}
+.lomba img{height:40px}
+header,main,footer{max-width:1040px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;font-size:1.5rem;color:var(--teal)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;cursor:pointer}
+nav button[aria-current=page],.main{background:var(--teal);color:var(--on);border-color:var(--teal)}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 14px}h2{margin:8px 0 12px}p{color:var(--mute);margin:8px 0}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding:24px 0}
+svg{max-width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card b.n{font-size:2rem;display:block;color:var(--teal)}
+.kamar{text-align:left}.kamar[aria-pressed=true]{outline:3px solid var(--teal)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:var(--teal)}
+.lapor .dot{background:var(--gold)}.misi .dot{background:var(--bad)}
+label{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+footer{font-size:.85rem;color:var(--mute);border-top:1px solid var(--line);margin-top:30px}
+</style>
+</head>
+<body>
+<div class="lomba"><img src="logo.png" alt="Logo penyelenggara" onerror="this.remove()"><span><b>Purwarupa untuk Lomba Esai Ilmiah</b><br>Mukernas BEM Pesantren Seluruh Indonesia, subtema Kesehatan Pesantren</span></div>
+<header><div class="logo">TUNTAS</div><nav id="nav"></nav></header>
+<main id="view" aria-live="polite"></main>
+<footer>Data simulasi. Jangan memasukkan data kesehatan asli. TUNTAS tidak memberi diagnosis; pemeriksaan dan pengobatan ditentukan tenaga kesehatan.</footer>
+<script>
+const HAL={beranda:"Beranda",lapor:"Lapor",kamar:"Denah kamar",edukasi:"Kenali skabies",rekap:"Rekap"};
+const TUGAS=["Penghuni kamar diperiksa petugas kesehatan","Kontak erat diobati serentak sesuai arahan tenaga kesehatan","Pakaian, sprei, dan handuk dicuci air panas lalu dikeringkan","Kasur dijemur, barang yang tak bisa dicuci disimpan tertutup","Periksa ulang 4 minggu kemudian, tidak ada kasus baru"];
+const NAMA={ok:"Aman",lapor:"Ada laporan",misi:"Misi berjalan"};
+const awal=()=>({selesai:1,k:{"Al-Fatih 1":{s:"ok",n:0,c:[]},"Al-Fatih 2":{s:"misi",n:2,c:[0,1]},"Al-Fatih 3":{s:"lapor",n:1,c:[]},"Khadijah 1":{s:"ok",n:0,c:[]},"Khadijah 2":{s:"ok",n:0,c:[]},"Khadijah 3":{s:"lapor",n:1,c:[]}}});
+let d=awal(),hal="beranda",pilih="Al-Fatih 2",pesan="";
+try{d=JSON.parse(localStorage.getItem("tuntas-v2"))||d}catch(e){}
+const simpan=()=>{try{localStorage.setItem("tuntas-v2",JSON.stringify(d))}catch(e){}};
+const $=s=>document.querySelector(s);
+const kartu=(j,t)=>`<div class="card"><h3>${j}</h3><p>${t}</p></div>`;
+const ART=`<svg viewBox="0 0 360 280" role="img" aria-label="Ilustrasi asrama dengan enam jendela kamar"><circle cx="295" cy="52" r="28" fill="#f2b84b"/><path d="M30 110 180 30 330 110Z" fill="#0d4f4c"/><rect x="48" y="110" width="264" height="150" rx="6" fill="#0b6e69"/>${[0,1,2,3,4,5].map(i=>`<path d="M${74+(i%3)*80} ${170+Math.floor(i/3)*55}v-25a26 22 0 0 1 52 0v25z" fill="${i==1?"#c93f66":i==5?"#f2b84b":"#d9f3ef"}"/>`).join("")}<rect y="260" width="360" height="8" rx="4" fill="#0d4f4c"/></svg>`;
+const V={
+beranda:()=>`<section class="hero"><div><h1>Satu santri gatal, satu kamar bergerak.</h1><p>TUNTAS membantu pesantren menindaklanjuti skabies per kamar, dari laporan privat sampai pemeriksaan ulang.</p><p><button class="main" data-go="lapor">Lapor keluhan</button> <button data-go="kamar">Lihat denah kamar</button></p></div>${ART}</section>
+<h2>Cara kerja</h2><div class="grid">${kartu("1. Lapor","Santri melapor tanpa diketahui teman sekamar.")}${kartu("2. Periksa","Petugas kesehatan memastikan kondisi penghuni kamar.")}${kartu("3. Misi kamar","Pengobatan dan kebersihan dikerjakan serentak.")}${kartu("4. Tuntas","Kasus ditutup setelah pemeriksaan ulang.")}</div>`,
+lapor:()=>`<div class="card"><h2>Lapor keluhan</h2><p><select id="pk" aria-label="Kamar">${Object.keys(d.k).map(k=>`<option>${k}</option>`).join("")}</select></p>${["Gatal, terutama malam hari","Bintil di sela jari, pergelangan, pinggang, atau lipatan tubuh","Ada teman sekamar yang juga gatal"].map(t=>`<label><input type="checkbox" class="g">${t}</label>`).join("")}<p><button class="main" id="kirim">Kirim laporan</button></p><p role="status"><b>${pesan}</b></p></div>`,
+kamar:()=>{const r=d.k[pilih];return`<h2>Denah kamar (tampilan petugas)</h2><div class="grid">${Object.entries(d.k).map(([k,v])=>`<button class="card kamar ${v.s}" data-k="${k}" aria-pressed="${k==pilih}"><b>${k}</b><br><span class="dot"></span>${NAMA[v.s]}<br>${v.n} laporan</button>`).join("")}</div><div class="card"><h2>${pilih}: ${NAMA[r.s]}</h2>${r.s=="ok"?"<p>Tidak ada yang perlu ditindaklanjuti.</p>":r.s=="lapor"?`<p>Periksa dulu, lalu mulai misi bila dicurigai skabies.</p><button class="main" id="mulai">Mulai misi kamar</button>`:`<div class="bar"><i style="width:${r.c.length*20}%"></i></div><p>${r.c.length} dari 5 tugas selesai</p>${TUGAS.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${r.c.includes(i)?"checked":""}>${t}</label>`).join("")}<p><button class="main" id="tutup" ${r.c.length<5?"disabled":""}>Tutup kasus</button></p>`}</div>`},
+edukasi:()=>`<h2>Kenali skabies</h2><div class="grid">${kartu("Apa itu","Penyakit kulit menular akibat tungau yang hidup di lapisan kulit.")}${kartu("Gejala","Gatal hebat terutama malam hari, disertai bintil kecil.")}${kartu("Penularan","Kontak kulit yang lama, serta berbagi alas tidur, pakaian, atau handuk.")}${kartu("Yang dilakukan","Lapor ke petugas, jangan meminjam barang pribadi, dan ikuti pengobatan bersama.")}</div>`,
+rekap:()=>{const a=Object.values(d.k),n=s=>a.filter(x=>x.s==s).length;return`<h2>Rekap asrama</h2><div class="grid">${[["ok","Kamar aman"],["lapor","Menunggu periksa"],["misi","Misi berjalan"]].map(([s,t])=>`<div class="card"><b class="n">${n(s)}</b>${t}<div class="bar"><i style="width:${n(s)/a.length*100}%"></i></div></div>`).join("")}<div class="card"><b class="n">${d.selesai}</b>Kasus ditutup</div></div><p>Angka berasal dari simulasi, bukan hasil penelitian lapangan.</p><button id="ulang">Ulangi simulasi</button>`}
+};
+function gambar(){
+$("#nav").innerHTML=Object.entries(HAL).map(([k,v])=>`<button data-go="${k}" ${k==hal?'aria-current="page"':""}>${v}</button>`).join("");
+$("#view").innerHTML=V[hal]();
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{hal=b.dataset.go;pesan="";gambar()});
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{pilih=b.dataset.k;gambar()});
+const r=d.k[pilih];
+document.querySelectorAll("[data-i]").forEach(c=>c.onchange=()=>{const i=+c.dataset.i;r.c=c.checked?[...r.c,i]:r.c.filter(x=>x!=i);simpan();gambar()});
+const on=(s,f)=>{if($(s))$(s).onclick=()=>{f();simpan();gambar()}};
+on("#kirim",()=>{if(!$(".g:checked")){pesan="Centang minimal satu keluhan.";return}const x=d.k[$("#pk").value];x.n++;if(x.s=="ok"){x.s="lapor";x.c=[]}pesan="Laporan tercatat dalam simulasi."});
+on("#mulai",()=>{r.s="misi";r.c=[]});
+on("#tutup",()=>{d.k[pilih]={s:"ok",n:0,c:[]};d.selesai++});
+on("#ulang",()=>{d=awal()});
+}
+gambar();
+</script>
+</body>
+</html>
